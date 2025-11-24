@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quản Lý Ký Túc Xá - ĐH Phạm Văn Đồng</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin:0;
+            background: #f4f4f9;
+        }
+        header {
+            background: #0066cc;
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+        nav {
+            background: #333;
+            overflow: hidden;
+        }
+        nav a {
+            float: left;
+            color: white;
+            padding: 14px 20px;
+            text-decoration: none;
+        }
+        nav a:hover {
+            background:#555;
+        }
+        .container {
+            padding: 20px;
+            max-width: 1200px;
+            margin: auto;
+        }
+        .hidden {
+            display: none;
+        }
+        h2 {
+            color: #0066cc;
+            border-bottom: 2px solid #0066cc;
+            padding-bottom: 8px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            background: white;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        th, td {
+            border: 1px solid #ddd;
+            padding: 12px;
+            text-align: center;
+        }
+        th {
+            background: #0066cc;
+            color: white;
+        }
+        .form-group {
+            margin: 15px 0;
+        }
+        label {
+            display: block;
+            margin-bottom: 6px;
+            font-weight: bold;
+            color: #333;
+        }
+        input, select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            font-size: 16px;
+        }
+        button {
+            background: #28a745;
+            color: white;
+            padding: 12px 24px;
+            border: none;
+            cursor: pointer;
+            border-radius: 4px;
+            font-size: 16px;
+        }
+        button:hover {
+            background: #218838;
+        }
+        .edit-btn {
+            background: #ffc107;
+            color: black;
+        }
+        .delete-btn {
+            background: #dc3545;
+            color: white;
+        }
+        .edit-btn, .delete-btn {
+            padding: 6px 12px;
+            border: none;
+            cursor: pointer;
+            margin: 0 4px;
+        }
+        .status-full {
+            color: #d9534f;
+            font-weight: bold;
+        }
+        .status-available {
+            color: #5cb85c;
+            font-weight: bold;
+        }
+        .info {
+            background: #e7f3ff;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+            font-size: 18px;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>QUẢN LÝ KÝ TÚC XÁ<br>Trường Đại Học Phạm Văn Đồng</h1>
+</header>
+
+<nav>
+    <a href="#" onclick="showSection('home')">Trang Chủ</a>
+    <a href="#" onclick="showSection('rooms')">Danh Sách Phòng (80)</a>
+    <a href="#" onclick="showSection('students')">Quản Lý Sinh Viên</a>
+</nav>
+
+<div class="container">
+
+    <!-- Trang chủ -->
+    <section id="home">
+        <h2>Chào mừng đến Hệ thống Quản lý Ký túc xá</h2>
+        <div class="info">
+            Tổng cộng: <strong>80 phòng</strong> (Tòa A + Tòa B)<br>
+            Mỗi tòa: 4 tầng × 10 phòng/tầng → 40 phòng/tòa<br>
+            Mã phòng: A101–A410 và B101–B410
+        </div>
+        <p>Dữ liệu được lưu tự động trên trình duyệt (LocalStorage). Không cần cài đặt.</p>
+    </section>
+
+    <!-- Danh sách phòng -->
+    <section id="rooms" class="hidden">
+        <h2>Danh Sách 80 Phòng Ký Túc Xá</h2>
+        <div class="info">
+            Còn trống: <strong><span id="availableRooms" style="color:green;">0</span></strong> phòng
+        </div>
+
+        <table id="roomTable">
+            <thead>
+                <tr>
+                    <th>Mã Phòng</th>
+                    <th>Tòa</th>
+                    <th>Tầng</th>
+                    <th>Sức chứa</th>
+                    <th>Đang ở</th>
+                    <th>Trạng thái</th>
+                    <th>Hành động</th>
+                </tr>
+            </thead>
+            <tbody></tbody>
+        </table>
+    </section>
+
+    <!-- Quản lý sinh viên -->
+    <section id="students" class="hidden">
+        <h2>Đăng Ký / Quản Lý Sinh Viên Nội Trú</h2>
+        <form id="studentForm">
+            <div class="form-group">
+                <label>Mã Sinh Viên</label>
+                <input type="text" id="studentId" required placeholder="VD: 2210310001">
+            </div>
+            <div class="form-group">
+                <label>Họ và Tên</label>
+                <input type="text" id="studentName" required placeholder="Nguyễn Văn A">
+            </div>
+            <div class="form-group">
+                <label>Phòng ở (chỉ hiện phòng còn chỗ)</label>
+                <select id="studentRoom" required></select>
+            </div>
+            <button type="button" onclick="addOrUpdateStudent()">Thêm / Cập nhật Sinh viên</button>
+        </form>
+
+        <h3 style="margin-top:40px;">Danh sách sinh viên đang ở ký túc xá</h3>
+        <table id="studentTable">
+            <thead>
+                <tr>
+                    <th>Mã SV</th>
+                    <th>Họ tên</th>
+                    <th>Phòng</th>
+                    <th>Hành động</th>
+                </tr>
+            </thead>
+            <tbody></tbody>
+        </table>
+    </section>
+</div>
+
+<script>
+    let rooms = JSON.parse(localStorage.getItem('rooms')) || [];
+    let students = JSON.parse(localStorage.getItem('students')) || [];
+    let editingStudent = null;
+
+    // Tạo sẵn 80 phòng nếu chưa có (4 tầng × 10 phòng × 2 tòa)
+    if (rooms.length === 0) {
+        const buildings = ['A', 'B'];
+        buildings.forEach(building => {
+            for (let floor = 1; floor <= 4; floor++) {
+                for (let num = 1; num <= 10; num++) {
+                    const roomNumber = num < 10 ? `0${num}` : num; // 01,02,...,10
+                    const roomId = `${building}${floor}${roomNumber}`;
+                    rooms.push({
+                        id: roomId,
+                        building: building,
+                        floor: floor,
+                        capacity: 6,      // mặc định 6 giường/phòng
+                        occupied: 0
+                    });
+                }
+            }
+        });
+        saveRooms();
+    }
+
+    function saveRooms() { localStorage.setItem('rooms', JSON.stringify(rooms)); }
+    function saveStudents() { localStorage.setItem('students', JSON.stringify(students)); }
+
+    function showSection(id) {
+        document.querySelectorAll('section').forEach(s => s.classList.add('hidden'));
+        document.getElementById(id).classList.remove('hidden');
+        if (id === 'rooms') loadRooms();
+        if (id === 'students') { loadStudents(); populateRoomSelect(); }
+    }
+
+    // Danh sách phòng
+    function loadRooms() {
+        const tbody = document.getElementById('roomTable').querySelector('tbody');
+        tbody.innerHTML = '';
+        let available = 0;
+
+        rooms.forEach(room => {
+            const isFull = room.occupied >= room.capacity;
+            if (!isFull) available++;
+
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td><strong>${room.id}</strong></td>
+                <td>Tòa ${room.building}</td>
+                <td>Tầng ${room.floor}</td>
+                <td>${room.capacity}</td>
+                <td>${room.occupied}</td>
+                <td class="${isFull ? 'status-full' : 'status-available'}">
+                    ${isFull ? 'ĐÃ ĐẦY' : 'CÒN TRỐNG'}
+                </td>
+                <td>
+                    <button class="edit-btn" onclick="editRoomCapacity('${room.id}')">Sức chứa</button>
+                </td>
+            `;
+            tbody.appendChild(tr);
+        });
+        document.getElementById('availableRooms').textContent = available;
+    }
+
+    function editRoomCapacity(roomId) {
+        const room = rooms.find(r => r.id === roomId);
+        const newCap = prompt(`Nhập sức chứa mới cho phòng ${roomId} (hiện tại: ${room.capacity})`, room.capacity);
+        if (newCap && !isNaN(newCap) && newCap > 0) {
+            room.capacity = parseInt(newCap);
+            if (room.occupied > room.capacity) {
+                room.occupied = room.capacity;
+                alert("Số lượng đang ở đã được điều chỉnh về bằng sức chứa mới!");
+            }
+            saveRooms();
+            loadRooms();
+        }
+    }
+
+    // Đổ phòng còn trống vào select
+    function populateRoomSelect() {
+        const select = document.getElementById('studentRoom');
+        select.innerHTML = '<option value="">-- Chọn phòng còn chỗ trống --</option>';
+        rooms.forEach(room => {
+            if (room.occupied < room.capacity) {
+                const opt = document.createElement('option');
+                opt.value = room.id;
+                opt.textContent = `${room.id} - Tòa ${room.building} - Còn ${room.capacity - room.occupied} chỗ`;
+                select.appendChild(opt);
+            }
+        });
+    }
+
+    // Thêm / sửa sinh viên
+    function addOrUpdateStudent() {
+        const id = document.getElementById('studentId').value.trim();
+        const name = document.getElementById('studentName').value.trim();
+        const roomId = document.getElementById('studentRoom').value;
+
+        if (!id || !name || !roomId) return alert("Vui lòng điền đầy đủ thông tin!");
+
+        if (!editingStudent && students.some(s => s.id === id)) {
+            return alert("Mã sinh viên đã tồn tại!");
+        }
+
+        const room = rooms.find(r => r.id === roomId);
+        if (room.occupied >= room.capacity) {
+            return alert("Phòng đã đầy!");
+        }
+
+        if (editingStudent) {
+            const old = students.find(s => s.id === editingStudent);
+            if (old.room !== roomId) {
+                const oldRoom = rooms.find(r => r.id === old.room);
+                oldRoom.occupied--;
+            }
+            old.id = id;
+            old.name = name;
+            old.room = roomId;
+            editingStudent = null;
+        } else {
+            students.push({ id, name, room: roomId });
+        }
+
+        room.occupied++;
+        saveStudents();
+        saveRooms();
+        loadStudents();
+        populateRoomSelect();
+        loadRooms();
+        document.getElementById('studentForm').reset();
+        alert("Thao tác thành công!");
+    }
+
+    function loadStudents() {
+        const tbody = document.getElementById('studentTable').querySelector('tbody');
+        tbody.innerHTML = '';
+        students.forEach(sv => {
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td>${sv.id}</td>
+                <td>${sv.name}</td>
+                <td>${sv.room}</td>
+                <td>
+                    <button class="edit-btn" onclick="editStudent('${sv.id}')">Sửa</button>
+                    <button class="delete-btn" onclick="deleteStudent('${sv.id}')">Xóa</button>
+                </td>
+            `;
+            tbody.appendChild(tr);
+        });
+    }
+
+    function editStudent(id) {
+        const sv = students.find(s => s.id === id);
+        document.getElementById('studentId').value = sv.id;
+        document.getElementById('studentName').value = sv.name;
+        document.getElementById('studentRoom').value = sv.room;
+        editingStudent = id;
+    }
+
+    function deleteStudent(id) {
+        if (confirm("Xóa sinh viên này khỏi ký túc xá?")) {
+            const sv = students.find(s => s.id === id);
+            const room = rooms.find(r => r.id === sv.room);
+            room.occupied--;
+            students = students.filter(s => s.id !== id);
+            saveStudents();
+            saveRooms();
+            loadStudents();
+            populateRoomSelect();
+            loadRooms();
+        }
+    }
+
+    // Khởi động
+    showSection('home');
+    loadRooms();
+</script>
+
+</body>
+</html>
